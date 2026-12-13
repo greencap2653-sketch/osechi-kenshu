@@ -126,7 +126,7 @@ function card(it){
   var k=key(it), sh=short(it), g=it.got, st='';
   if(it.st==='一部')st='一部：着 '+(g==null?'?':g)+' → 不足 '+sh+' '+esc(it.u);
   else if(it.st==='入荷なし連絡')st='入荷なし連絡　不足 '+sh+' '+esc(it.u);
-  else if(it.st==='済')st='済'+(g!=null&&g!==''?'（着 '+g+' '+esc(it.u)+(g>it.q?'　<span class="over">'+(g-it.q)+'多い</span>':'')+'）':'');
+  else if(it.st==='済')st='済'+(g!=null&&g!==''?'（着 '+g+' '+esc(it.u)+((g-(+it.broken||0))>it.q?'　<span class="over">'+(g-(+it.broken||0)-it.q)+'多い</span>':'')+'）':'');
   var pend=it._p||PQ.some(function(p){return p.sheet===it.sheet&&p.row===it.row});
   return '<div class="card s-'+esc(it.st)+'"><div class="nm">'+esc(it.name)+'</div>'+
    '<div class="qt">'+esc(it.q)+'<small>'+esc(it.u)+'</small></div>'+
@@ -154,9 +154,9 @@ function renderSum(days){
   var bk=all.filter(function(i){return +i.broken>0});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">破損・使えないもの</h3>';
   h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">12/'+i.day+' '+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
-  var ov=all.filter(function(i){return i.got!=null&&i.got!==''&&+i.got>(+i.q||0)});
+  var ov=all.filter(function(i){return i.got!=null&&i.got!==''&&(+i.got-(+i.broken||0))>(+i.q||0)});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">多く届いたもの（予備）</h3>';
-  h+=ov.length?ov.map(function(i){return '<div class="card"><div class="nm">'+esc(i.name)+'</div><div class="st over">12/'+i.day+' '+i.fl+'　'+(i.got-i.q)+' '+esc(i.u)+' 多い（発注 '+i.q+' → 着 '+i.got+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=ov.length?ov.map(function(i){return '<div class="card"><div class="nm">'+esc(i.name)+'</div><div class="st over">12/'+i.day+' '+i.fl+'　'+(i.got-(+i.broken||0)-i.q)+' '+esc(i.u)+' 多い（発注 '+i.q+' → 着 '+i.got+(+i.broken>0?'、うち破損 '+i.broken:'')+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   $('list').innerHTML=h;
 }
 function push(k,f){
