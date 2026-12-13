@@ -44,7 +44,7 @@ dialog label{font-size:13px;color:#5f6773}.row2{display:flex;gap:8px}.row2>div{f
 .sumt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:15px}.sumt td,.sumt th{padding:8px;border-bottom:1px solid #eee;text-align:center}
 </style></head><body>
 <header>
- <h1>佐野CK おせち検収 <span id="net">オンライン</span></h1>
+ <h1><span id="ttl">佐野CK おせち検収</span> <span id="net">オンライン</span></h1>
  <div class="seg" id="days"></div>
  <div class="seg" id="fls"><button data-f="1F">1F</button><button data-f="2F">2F</button><button data-f="SUM">まとめ</button></div>
  <div id="prog"><span id="pt"></span><span id="ps"></span></div><div id="bar"><i id="bi"></i></div>
@@ -71,7 +71,12 @@ dialog label{font-size:13px;color:#5f6773}.row2{display:flex;gap:8px}.row2>div{f
  <div class="btns"><button class="b0" id="px">やめる</button><button class="b4" id="pok">記録</button></div></dialog>
 
 <script>
-var LS='sanoKenshu48', S=JSON.parse(localStorage.getItem(LS)||'{}');
+// sano-mae に置いた時は「25日より前に届いている物の確認」として動く
+var SET=location.pathname.indexOf('sano-mae')>=0?'pre':'';
+var NAS=SET?'見当たらない':'入荷なし', NAL=SET?'見当たらない':'入荷なし連絡';
+function lab(d){return SET?'':'12/'+d+' '}
+if(SET){document.title='佐野CK 25日前の確認';}
+var LS='sanoKenshu48'+(SET?'mae':''), S=JSON.parse(localStorage.getItem(LS)||'{}');
 S.items=S.items||[]; S.places=S.places||[]; S.queue=S.queue||[]; S.day=S.day||null; S.fl=S.fl||'1F'; S.k=S.k||'rest'; S.sq=S.sq||''; S.sup=S.sup||'';
 var ORI={'503375':1,'503374':1,'505695':1,'503385':1,'503377':1};
 var PQ=JSON.parse(localStorage.getItem(LS+'pq')||'[]');
@@ -96,8 +101,9 @@ function render(){
   var days=[...new Set(S.items.map(function(i){return i.day}))].sort(function(a,b){return a-b});
   if(!S.day||days.indexOf(S.day)<0){var t=new Date().getDate();S.day=days.indexOf(t)>=0?t:days[0]}
   $('days').innerHTML=days.map(function(d){return '<button data-d="'+d+'" class="'+(d===S.day?'on':'')+'">12/'+d+'</button>'}).join('');
-  var fls=['1F','2F'];if(S.items.some(function(i){return i.day===S.day&&i.fl==='折箱'}))fls.push('折箱');
-  if(S.fl!=='SUM'&&fls.indexOf(S.fl)<0)S.fl='1F';
+  var fls=['1F','2F','折箱','食材','包材'].filter(function(f){return S.items.some(function(i){return i.day===S.day&&i.fl===f})});if(!SET&&fls.indexOf('1F')<0)fls.unshift('1F');
+  if(S.fl!=='SUM'&&fls.indexOf(S.fl)<0)S.fl=fls[0];
+  $('days').style.display=days.length>1?'':'none';
   $('fls').innerHTML=fls.concat(['SUM']).map(function(f){return '<button data-f="'+f+'" class="'+(f===S.fl?'on':'')+'">'+(f==='SUM'?'まとめ':f)+'</button>'}).join('');
   [...$('flt').children].forEach(function(b){b.className=b.dataset.k===S.k?'on':''});
   $('flt').style.display=S.fl==='SUM'?'none':'flex';$('fbar').style.display=S.fl==='SUM'?'none':'flex';
@@ -107,7 +113,7 @@ function render(){
   if(S.fl==='SUM'){renderSum(days);return}
   var all=S.items.filter(function(i){return i.day===S.day&&i.fl===S.fl});
   var done=all.filter(function(i){return i.st==='済'}).length;
-  $('pt').textContent='12/'+S.day+' '+S.fl+'　済 '+done+' ／ '+all.length+'品';
+  $('pt').textContent=lab(S.day)+S.fl+'　済 '+done+' ／ '+all.length+'品';
   $('ps').textContent='残り '+(all.length-done)+'品';
   $('bi').style.width=(all.length?done/all.length*100:0)+'%';
   var sups=[...new Set(all.map(function(i){return i.sup}))].sort();if(S.sup&&sups.indexOf(S.sup)<0)S.sup='';
@@ -125,7 +131,7 @@ function thumbs(it){
 function card(it){
   var k=key(it), sh=short(it), g=it.got, st='';
   if(it.st==='一部')st='一部：着 '+(g==null?'?':g)+' → 不足 '+sh+' '+esc(it.u);
-  else if(it.st==='入荷なし連絡')st='入荷なし連絡　不足 '+sh+' '+esc(it.u);
+  else if(it.st==='入荷なし連絡')st=NAL+'　不足 '+sh+' '+esc(it.u);
   else if(it.st==='済')st='済'+(g!=null&&g!==''?'（着 '+g+' '+esc(it.u)+((g-(+it.broken||0))>it.q?'　<span class="over">'+(g-(+it.broken||0)-it.q)+'多い</span>':'')+'）':'');
   var pend=it._p||PQ.some(function(p){return p.sheet===it.sheet&&p.row===it.row});
   return '<div class="card s-'+esc(it.st)+'"><div class="nm">'+esc(it.name)+'</div>'+
@@ -137,26 +143,26 @@ function card(it){
    (st?'<div class="st '+(sh?'short':'')+'">'+st+(it.who?'　<span class="sub">'+esc(it.who)+'</span>':'')+'</div>':'')+
    (pend?'<div class="pend">未送信（電波が戻ると送ります）</div>':'')+
    (ORI[it.cd]?'<div class="okuri">折箱は部品（蓋・下段・上段）で検収します。上の「折箱」で入力してください（状態は自動）。</div>':'')+
-   (ORI[it.cd]?'':'<div class="btns"><button class="b1" data-a="済" data-k="'+k+'">済</button><button class="b2" data-a="数" data-k="'+k+'">数を入れる</button><button class="b3" data-a="入荷なし連絡" data-k="'+k+'">入荷なし</button>'+
+   (ORI[it.cd]?'':'<div class="btns"><button class="b1" data-a="済" data-k="'+k+'">'+(SET?'ある（数OK）':'済')+'</button><button class="b2" data-a="数" data-k="'+k+'">数を入れる</button><button class="b3" data-a="入荷なし連絡" data-k="'+k+'">'+NAS+'</button>'+
    (it.st!=='未着'?'<button class="b0" data-a="未着" data-k="'+k+'">戻す</button>':'')+'</div>')+
    '<div class="btns small"><button class="b4" data-a="場所" data-k="'+k+'">📍 置き場所</button><label class="b5" for="cam" data-ph="'+k+'">📷 写真</label></div></div>';
 }
 function renderSum(days){
   $('pt').textContent='まとめ';$('ps').textContent='';
   var all=S.items, d=all.filter(function(i){return i.st==='済'}).length;$('bi').style.width=(all.length?d/all.length*100:0)+'%';
-  var h='<table class="sumt" style="margin-top:10px"><tr><th>日</th><th>階</th><th>済</th><th>一部</th><th>未着</th><th>入荷なし</th></tr>';
-  days.forEach(function(dy){['1F','2F','折箱'].filter(function(f){return all.some(function(i){return i.day===dy&&i.fl===f})}).forEach(function(f){var a=all.filter(function(i){return i.day===dy&&i.fl===f});
+  var h='<table class="sumt" style="margin-top:10px"><tr>'+(SET?'':'<th>日</th>')+'<th>'+(SET?'区分':'階')+'</th><th>済</th><th>一部</th><th>未着</th><th>'+NAS+'</th></tr>';
+  days.forEach(function(dy){['1F','2F','折箱','食材','包材'].filter(function(f){return all.some(function(i){return i.day===dy&&i.fl===f})}).forEach(function(f){var a=all.filter(function(i){return i.day===dy&&i.fl===f});
    function c(s){return a.filter(function(i){return i.st===s}).length}
-   h+='<tr><td>12/'+dy+'</td><td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
-  h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・入荷なし）</h3>';
+   h+='<tr>'+(SET?'':'<td>12/'+dy+'</td>')+'<td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
+  h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・'+NAS+'）</h3>';
   var s=all.filter(function(i){return i.st==='一部'||i.st==='入荷なし連絡'});
-  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">12/'+i.day+' '+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+esc(i.st)+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+esc(i.st)+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   var bk=all.filter(function(i){return +i.broken>0});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">破損・使えないもの</h3>';
-  h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">12/'+i.day+' '+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   var ov=all.filter(function(i){return i.got!=null&&i.got!==''&&(+i.got-(+i.broken||0))>(+i.q||0)});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">多く届いたもの（予備）</h3>';
-  h+=ov.length?ov.map(function(i){return '<div class="card"><div class="nm">'+esc(i.name)+'</div><div class="st over">12/'+i.day+' '+i.fl+'　'+(i.got-(+i.broken||0)-i.q)+' '+esc(i.u)+' 多い（発注 '+i.q+' → 着 '+i.got+(+i.broken>0?'、うち破損 '+i.broken:'')+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=ov.length?ov.map(function(i){return '<div class="card"><div class="nm">'+esc(i.name)+'</div><div class="st over">'+lab(i.day)+i.fl+'　'+(i.got-(+i.broken||0)-i.q)+' '+esc(i.u)+' 多い（発注 '+i.q+' → 着 '+i.got+(+i.broken>0?'、うち破損 '+i.broken:'')+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   $('list').innerHTML=h;
 }
 function push(k,f){
@@ -175,7 +181,7 @@ function flush(){
      S.items=d.items;S.places=d.places||[];apply();save();setNet(true);render();
      if(d.ng&&d.ng.length)toast('記録できなかった品：'+d.ng.join('、'));
      sendPhoto();};
-  call(send.length?'saveChanges':'getData',send.length?send:null).then(ok).catch(function(e){busy=false;setNet(false);render();if(navigator.onLine)toast('送れませんでした：'+e.message)});
+  call(send.length?'saveChanges':'getData',send.length?send:{set:SET}).then(ok).catch(function(e){busy=false;setNet(false);render();if(navigator.onLine)toast('送れませんでした：'+e.message)});
 }
 var pbusy=false;
 function sendPhoto(){
@@ -233,6 +239,7 @@ $('srch').oninput=function(){S.sq=this.value;save();render()};
 $('supf').onchange=function(){S.sup=this.value;save();render()};
 document.addEventListener('click',function(e){var l=e.target.closest('label[data-ph]');if(!l)return;if(!who()){e.preventDefault();askWho();return}cur=find(l.dataset.ph)},true);
 window.addEventListener('online',function(){flush();sendPhoto()});
+if(SET){$('ttl').textContent='佐野CK 25日前の確認';var fb=$('flt').querySelector('[data-k=rest]');fb.textContent='まだ（未確認・一部）'}
 render();
 if(!who())askWho();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js')}
