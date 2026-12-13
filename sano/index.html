@@ -62,6 +62,7 @@ dialog label{font-size:13px;color:#5f6773}.row2{display:flex;gap:8px}.row2>div{f
 <dialog id="dCnt"><div class="dt" id="cn"></div><div class="sub" id="cq"></div>
  <div id="caseBox"><div class="row2"><div><label>ケース数</label><input id="cc" type="number" inputmode="numeric"></div><div><label>端数（<span id="cu"></span>）</label><input id="cr" type="number" inputmode="numeric"></div></div></div>
  <label>着いた数の合計（<span id="cu2"></span>）</label><input id="ct" type="number" inputmode="numeric">
+ <div class="row2"><div><label>うち破損・使えない数</label><input id="cb" type="number" inputmode="numeric" placeholder="0"></div><div><label>破損の内容</label><input id="cm" type="text" placeholder="例：角つぶれ"></div></div>
  <div class="calc" id="cres"></div>
  <div class="btns"><button class="b0" id="cx">やめる</button><button class="b1" id="cok">記録</button></div></dialog>
 
@@ -84,11 +85,12 @@ function who(){return localStorage.getItem(LS+'who')||''}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},3000)}
 function key(it){return it.sheet+'#'+it.row}
 function find(k){return S.items.find(function(i){return key(i)===k})}
-function short(it){return it.st==='済'?0:it.st==='一部'?Math.max((+it.q||0)-(+it.got||0),0):(+it.q||0)}
+function short(it){return it.st==='済'?0:it.st==='一部'?Math.max((+it.q||0)-((+it.got||0)-(+it.broken||0)),0):(+it.q||0)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function now(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
 function apply(){S.queue.forEach(function(c){var it=find(key(c));if(!it)return;
   if(c.st){it.st=c.st;it.got=c.got;it.who=c.who+' '+c.time}
+  if(c.broken!==undefined){it.broken=c.broken;it.bmemo=c.bmemo||''}
   if(c.place!=null)it.place=c.place; it._p=1})}
 function render(){
   var days=[...new Set(S.items.map(function(i){return i.day}))].sort(function(a,b){return a-b});
@@ -131,6 +133,7 @@ function card(it){
    '<div class="sub">'+esc(it.sup)+'　CD '+esc(it.cd)+(it.case?'　'+esc(it.case):'')+(it.tot&&it.tot!=it.q?'　両階計 '+esc(it.tot):'')+'</div>'+
    (it.okuri?'<div class="okuri">🚚 '+esc(it.okuri)+'</div>':'')+(it.memo?'<div class="memo">'+esc(it.memo)+'</div>':'')+
    (it.place?'<div class="place">📍 '+esc(it.place)+'</div>':'')+thumbs(it)+
+   (+it.broken>0?'<div class="st short">破損・使えない '+esc(it.broken)+' '+esc(it.u)+(it.bmemo?'（'+esc(it.bmemo)+'）':'')+'</div>':'')+
    (st?'<div class="st '+(sh?'short':'')+'">'+st+(it.who?'　<span class="sub">'+esc(it.who)+'</span>':'')+'</div>':'')+
    (pend?'<div class="pend">未送信（電波が戻ると送ります）</div>':'')+
    (ORI[it.cd]?'<div class="okuri">折箱は部品（蓋・下段・上段）で検収します。上の「折箱」で入力してください（状態は自動）。</div>':'')+
@@ -148,6 +151,9 @@ function renderSum(days){
   h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・入荷なし）</h3>';
   var s=all.filter(function(i){return i.st==='一部'||i.st==='入荷なし連絡'});
   h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">12/'+i.day+' '+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+esc(i.st)+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  var bk=all.filter(function(i){return +i.broken>0});
+  h+='<h3 style="font-size:16px;margin:16px 4px 4px">破損・使えないもの</h3>';
+  h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">12/'+i.day+' '+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   var ov=all.filter(function(i){return i.got!=null&&i.got!==''&&+i.got>(+i.q||0)});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">多く届いたもの（予備）</h3>';
   h+=ov.length?ov.map(function(i){return '<div class="card"><div class="nm">'+esc(i.name)+'</div><div class="st over">12/'+i.day+' '+i.fl+'　'+(i.got-i.q)+' '+esc(i.u)+' 多い（発注 '+i.q+' → 着 '+i.got+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
@@ -186,17 +192,18 @@ $('dWho').addEventListener('cancel',function(e){if(!who())e.preventDefault()});
 var cur=null;
 function openCount(k){var it=find(k);cur=it;$('cn').textContent=it.name;$('cq').textContent='発注 '+it.q+' '+it.u+(it.irisu?'（1ケース '+it.irisu+it.u+'）':'');
   $('caseBox').style.display=it.irisu?'block':'none';$('cu').textContent=it.u;$('cu2').textContent=it.u;
-  $('cc').value='';$('cr').value='';$('ct').value=it.got==null?'':it.got;calc();$('dCnt').showModal();
+  $('cc').value='';$('cr').value='';$('ct').value=it.got==null?'':it.got;$('cb').value=it.broken==null?'':it.broken;$('cm').value=it.bmemo||'';calc();$('dCnt').showModal();
   setTimeout(function(){(it.irisu?$('cc'):$('ct')).focus()},50)}
 function calc(){var it=cur;if(!it)return;
   if(it.irisu&&($('cc').value!==''||$('cr').value!=='')){$('ct').value=(+$('cc').value||0)*it.irisu+(+$('cr').value||0)}
   var t=$('ct').value;if(t===''){$('cres').textContent='';return}t=+t;
-  var d=t-(+it.q||0);$('cres').innerHTML=t+' '+esc(it.u)+'　'+(d<0?'<span class="short">不足 '+(-d)+'</span>':d>0?'<span class="over">'+d+' 多い</span>':'<span style="color:#2e7d32">ぴったり</span>')}
-$('cc').oninput=calc;$('cr').oninput=calc;$('ct').oninput=function(){$('cc').value='';$('cr').value='';calc()};
+  var b=+$('cb').value||0,u=t-b,d=u-(+it.q||0);$('cres').innerHTML=(b?'使える '+u:t)+' '+esc(it.u)+'　'+(d<0?'<span class="short">不足 '+(-d)+'</span>':d>0?'<span class="over">'+d+' 多い</span>':'<span style="color:#2e7d32">ぴったり</span>')}
+$('cc').oninput=calc;$('cr').oninput=calc;$('cb').oninput=calc;$('ct').oninput=function(){$('cc').value='';$('cr').value='';calc()};
 $('cx').onclick=function(){$('dCnt').close()};
 $('cok').onclick=function(){var t=$('ct').value;if(t===''){$('ct').focus();return}t=+t;var it=cur;
   var cs=($('cc').value!==''||$('cr').value!=='')?((+$('cc').value||0)+'ｹｰｽ×'+it.irisu+'+'+(+$('cr').value||0)):'';
-  $('dCnt').close();push(key(it),{st:t>=(+it.q||0)?'済':'一部',got:t,calc:cs})};
+  var b=+$('cb').value||0;if(b>t){$('cb').focus();return}
+  $('dCnt').close();push(key(it),{st:(t-b)>=(+it.q||0)?'済':'一部',got:t,calc:cs,broken:b||null,bmemo:b?$('cm').value.trim():''})};
 // 置き場所
 function openPlace(k){var it=find(k);cur=it;$('pn').textContent=it.name+(it.place?'（今：'+it.place+'）':'');
   $('ps1').innerHTML='<option value="">（選ばない）</option>'+S.places.map(function(p){return '<option'+(p===it.place?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'<option value="__clear">置き場所を消す</option>';
@@ -218,7 +225,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   else if(b.dataset.a){var k=b.dataset.k;if(!who()){askWho();return}
     if(b.dataset.a==='数')openCount(k);else if(b.dataset.a==='場所')openPlace(k);
     else if(b.dataset.a==='写真'){cur=find(k);$('cam').click()}
-    else push(k,{st:b.dataset.a,got:null,calc:''})}
+    else push(k,{st:b.dataset.a,got:null,calc:'',broken:null,bmemo:''})}
   else if(b.id==='sync'){flush();sendPhoto()}
 });
 $('who').onclick=askWho;
