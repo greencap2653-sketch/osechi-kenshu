@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>佐野CK おせち検収</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="佐野CK おせち">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f3a5f">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f2f3f5;color:#1d1d1f;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:#1f3a5f;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+h1{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+#net{font-size:12px;padding:2px 8px;border-radius:10px;background:#2e7d32}#net.off{background:#c62828}
+.seg{display:flex;gap:6px;margin-top:6px}.seg button{flex:1;padding:9px 0;border:0;border-radius:8px;background:#3b5a82;color:#fff;font-size:15px;font-weight:600}
+.seg button.on{background:#fff;color:#1f3a5f}
+#prog{margin-top:8px;font-size:14px;display:flex;justify-content:space-between}#bar{height:6px;background:#3b5a82;border-radius:3px;margin-top:4px;overflow:hidden}#bar i{display:block;height:100%;background:#66bb6a}
+#flt{display:flex;gap:6px;padding:8px 12px}#flt button{flex:1;padding:7px 0;border:1px solid #c7ccd3;background:#fff;border-radius:16px;font-size:13px}#flt button.on{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+main{padding:0 10px 90px}
+.card{background:#fff;border-radius:12px;padding:12px;margin:8px 0;border-left:6px solid #b0b7c3;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card.s-済{border-left-color:#2e7d32;background:#f1f8f1}.card.s-一部{border-left-color:#f9a825;background:#fffbea}.card.s-入荷なし連絡{border-left-color:#c62828;background:#fdf0f0}
+.nm{font-size:18px;font-weight:700;line-height:1.3}.qt{font-size:26px;font-weight:800;margin:4px 0}.qt small{font-size:15px;font-weight:600;margin-left:4px}
+.sub{font-size:13px;color:#5f6773;line-height:1.5}.memo{font-size:13px;color:#8a5a00;background:#fff4d6;border-radius:6px;padding:4px 6px;margin-top:6px}
+.okuri{font-size:13px;color:#1f3a5f;background:#e8f0fb;border-radius:6px;padding:4px 6px;margin-top:6px}
+.place{font-size:14px;font-weight:700;color:#4a2c8a;margin-top:6px}
+.ph{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ph img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #ddd}
+.st{font-size:14px;font-weight:700;margin-top:6px}.short{color:#c62828}.over{color:#1565c0}
+.btns{display:flex;gap:6px;margin-top:10px}.btns button{flex:1;padding:12px 0;font-size:15px;font-weight:700;border-radius:10px;border:0}
+.b1{background:#2e7d32;color:#fff}.b2{background:#f9a825;color:#222}.b3{background:#c62828;color:#fff}.b0{background:#e3e6ea;color:#333;flex:.6!important}
+.b4{background:#ede7f6;color:#4a2c8a}.b5{background:#e3f2fd;color:#0d47a1}
+.btns.small button,.btns.small label{padding:9px 0;font-size:14px}
+.btns label{flex:1;text-align:center;font-weight:700;border-radius:10px;cursor:pointer}
+#fbar{display:flex;gap:6px;padding:0 12px 4px}#fbar input,#fbar select{flex:1;min-width:0;font-size:15px;padding:8px;border:1px solid #c7ccd3;border-radius:8px;background:#fff}
+.pend{font-size:12px;color:#c62828;margin-top:4px}
+#foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d5d9df;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#foot button{padding:8px 14px;border:0;border-radius:8px;background:#1f3a5f;color:#fff;font-size:14px}
+#who{font-weight:700;text-decoration:underline}.toast{position:fixed;left:12px;right:12px;bottom:60px;background:#333;color:#fff;padding:10px;border-radius:8px;font-size:14px;display:none;z-index:9}
+dialog{border:0;border-radius:12px;width:92%;max-width:420px;padding:16px}dialog input,dialog select{width:100%;font-size:20px;padding:8px;margin:4px 0 8px;border:1px solid #c7ccd3;border-radius:8px}
+dialog label{font-size:13px;color:#5f6773}.row2{display:flex;gap:8px}.row2>div{flex:1}
+.calc{font-size:22px;font-weight:800;margin:6px 0}.dt{font-weight:700;font-size:17px}
+.sumt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:15px}.sumt td,.sumt th{padding:8px;border-bottom:1px solid #eee;text-align:center}
+</style></head><body>
+<header>
+ <h1>佐野CK おせち検収 <span id="net">オンライン</span></h1>
+ <div class="seg" id="days"></div>
+ <div class="seg" id="fls"><button data-f="1F">1F</button><button data-f="2F">2F</button><button data-f="SUM">まとめ</button></div>
+ <div id="prog"><span id="pt"></span><span id="ps"></span></div><div id="bar"><i id="bi"></i></div>
+</header>
+<div id="flt"><button data-k="rest" class="on">まだ（未着・一部）</button><button data-k="all">全部</button><button data-k="done">済</button></div>
+<div id="fbar"><input id="srch" type="search" placeholder="品名・CDで探す"><select id="supf"></select></div>
+<main id="list"></main>
+<div id="foot"><span>確認者：<span id="who">未設定</span>　<span id="q"></span></span><button id="sync">更新</button></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="cam" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
+<dialog id="dWho"><div class="dt">確認者の名前</div><div class="sub">押した人の記録に使います。この携帯で1回だけ入れてください。</div>
+ <input id="wv" type="text" placeholder="例：増田"><div class="btns"><button class="b1" id="wok">決定</button></div></dialog>
+
+<dialog id="dCnt"><div class="dt" id="cn"></div><div class="sub" id="cq"></div>
+ <div id="caseBox"><div class="row2"><div><label>ケース数</label><input id="cc" type="number" inputmode="numeric"></div><div><label>端数（<span id="cu"></span>）</label><input id="cr" type="number" inputmode="numeric"></div></div></div>
+ <label>着いた数の合計（<span id="cu2"></span>）</label><input id="ct" type="number" inputmode="numeric">
+ <div class="calc" id="cres"></div>
+ <div class="btns"><button class="b0" id="cx">やめる</button><button class="b1" id="cok">記録</button></div></dialog>
+
+<dialog id="dPl"><div class="dt" id="pn"></div><label>置き場所を選ぶ</label><select id="ps1"></select>
+ <label>または書く（新しい場所・細かい位置）</label><input id="pv" type="text" placeholder="例：2F 冷蔵庫A 右奥">
+ <div class="btns"><button class="b0" id="px">やめる</button><button class="b4" id="pok">記録</button></div></dialog>
+
+<script>
+var LS='sanoKenshu48', S=JSON.parse(localStorage.getItem(LS)||'{}');
+S.items=S.items||[]; S.places=S.places||[]; S.queue=S.queue||[]; S.day=S.day||null; S.fl=S.fl||'1F'; S.k=S.k||'rest'; S.sq=S.sq||''; S.sup=S.sup||'';
+var PQ=JSON.parse(localStorage.getItem(LS+'pq')||'[]');
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function saveP(){try{localStorage.setItem(LS+'pq',JSON.stringify(PQ));return true}catch(e){toast('携帯の保存場所がいっぱいです。電波のある所で「更新」を押してください');return false}}
+var API='https://script.google.com/macros/s/AKfycbzxATG1XriEZsBaUdy3b2jny68DaC5tEhmRE75YknB1PPrPVOix2WxvV6YWBE0nSdI/exec';
+var GAS=location.search.indexOf('mock')<0;
+function call(fn,arg){return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,arg:arg}),credentials:'omit',redirect:'follow'}).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error);return d.result})}
+function $(i){return document.getElementById(i)}
+function who(){return localStorage.getItem(LS+'who')||''}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},3000)}
+function key(it){return it.sheet+'#'+it.row}
+function find(k){return S.items.find(function(i){return key(i)===k})}
+function short(it){return it.st==='済'?0:it.st==='一部'?Math.max((+it.q||0)-(+it.got||0),0):(+it.q||0)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function now(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+function apply(){S.queue.forEach(function(c){var it=find(key(c));if(!it)return;
+  if(c.st){it.st=c.st;it.got=c.got;it.who=c.who+' '+c.time}
+  if(c.place!=null)it.place=c.place; it._p=1})}
+function render(){
+  var days=[...new Set(S.items.map(function(i){return i.day}))].sort(function(a,b){return a-b});
+  if(!S.day||days.indexOf(S.day)<0){var t=new Date().getDate();S.day=days.indexOf(t)>=0?t:days[0]}
+  $('days').innerHTML=days.map(function(d){return '<button data-d="'+d+'" class="'+(d===S.day?'on':'')+'">12/'+d+'</button>'}).join('');
+  [...$('fls').children].forEach(function(b){b.className=b.dataset.f===S.fl?'on':''});
+  [...$('flt').children].forEach(function(b){b.className=b.dataset.k===S.k?'on':''});
+  $('flt').style.display=S.fl==='SUM'?'none':'flex';$('fbar').style.display=S.fl==='SUM'?'none':'flex';
+  $('who').textContent=who()||'未設定';
+  var n=S.queue.length+PQ.length; $('q').textContent=n?('未送信 '+n+'件'):'';
+  if(!S.items.length){$('list').innerHTML='<p style="text-align:center;color:#888;margin-top:30px">読み込み中…</p>';return}
+  if(S.fl==='SUM'){renderSum(days);return}
+  var all=S.items.filter(function(i){return i.day===S.day&&i.fl===S.fl});
+  var done=all.filter(function(i){return i.st==='済'}).length;
+  $('pt').textContent='12/'+S.day+' '+S.fl+'　済 '+done+' ／ '+all.length+'品';
+  $('ps').textContent='残り '+(all.length-done)+'品';
+  $('bi').style.width=(all.length?done/all.length*100:0)+'%';
+  var sups=[...new Set(all.map(function(i){return i.sup}))].sort();if(S.sup&&sups.indexOf(S.sup)<0)S.sup='';
+  $('supf').innerHTML='<option value="">仕入先：すべて</option>'+sups.map(function(x){return '<option'+(x===S.sup?' selected':'')+'>'+esc(x)+'</option>'}).join('');
+  if($('srch').value!==S.sq)$('srch').value=S.sq;
+  var qq=S.sq.trim().toLowerCase();
+  var v=all.filter(function(i){return (S.k==='all'||(S.k==='done'?i.st==='済':i.st!=='済'))&&(!S.sup||i.sup===S.sup)&&(!qq||(String(i.name)+' '+i.cd).toLowerCase().indexOf(qq)>=0)});
+  $('list').innerHTML=v.length?v.map(card).join(''):'<p style="text-align:center;color:#888;margin-top:30px">'+(qq||S.sup?'当てはまる品目がありません':S.k==='rest'?'すべて済です':'ありません')+'</p>';
+}
+function thumbs(it){
+  var a=(it.photos||[]).map(function(id){return '<a href="https://drive.google.com/file/d/'+esc(id)+'/view" target="_blank"><img src="https://drive.google.com/thumbnail?id='+esc(id)+'&sz=w200"></a>'});
+  PQ.filter(function(p){return p.sheet===it.sheet&&p.row===it.row}).forEach(function(p){a.push('<img src="data:image/jpeg;base64,'+p.data+'" style="opacity:.6">')});
+  return a.length?'<div class="ph">'+a.join('')+'</div>':'';
+}
+function card(it){
+  var k=key(it), sh=short(it), g=it.got, st='';
+  if(it.st==='一部')st='一部：着 '+(g==null?'?':g)+' → 不足 '+sh+' '+esc(it.u);
+  else if(it.st==='入荷なし連絡')st='入荷なし連絡　不足 '+sh+' '+esc(it.u);
+  else if(it.st==='済')st='済'+(g!=null&&g!==''?'（着 '+g+' '+esc(it.u)+(g>it.q?'　<span class="over">'+(g-it.q)+'多い</span>':'')+'）':'');
+  var pend=it._p||PQ.some(function(p){return p.sheet===it.sheet&&p.row===it.row});
+  return '<div class="card s-'+esc(it.st)+'"><div class="nm">'+esc(it.name)+'</div>'+
+   '<div class="qt">'+esc(it.q)+'<small>'+esc(it.u)+'</small></div>'+
+   '<div class="sub">'+esc(it.sup)+'　CD '+esc(it.cd)+(it.case?'　'+esc(it.case):'')+(it.tot&&it.tot!=it.q?'　両階計 '+esc(it.tot):'')+'</div>'+
+   (it.okuri?'<div class="okuri">🚚 '+esc(it.okuri)+'</div>':'')+(it.memo?'<div class="memo">'+esc(it.memo)+'</div>':'')+
+   (it.place?'<div class="place">📍 '+esc(it.place)+'</div>':'')+thumbs(it)+
+   (st?'<div class="st '+(sh?'short':'')+'">'+st+(it.who?'　<span class="sub">'+esc(it.who)+'</span>':'')+'</div>':'')+
+   (pend?'<div class="pend">未送信（電波が戻ると送ります）</div>':'')+
+   '<div class="btns"><button class="b1" data-a="済" data-k="'+k+'">済</button><button class="b2" data-a="数" data-k="'+k+'">数を入れる</button><button class="b3" data-a="入荷なし連絡" data-k="'+k+'">入荷なし</button>'+
+   (it.st!=='未着'?'<button class="b0" data-a="未着" data-k="'+k+'">戻す</button>':'')+'</div>'+
+   '<div class="btns small"><button class="b4" data-a="場所" data-k="'+k+'">📍 置き場所</button><label class="b5" for="cam" data-ph="'+k+'">📷 写真</label></div></div>';
+}
+function renderSum(days){
+  $('pt').textContent='まとめ';$('ps').textContent='';
+  var all=S.items, d=all.filter(function(i){return i.st==='済'}).length;$('bi').style.width=(all.length?d/all.length*100:0)+'%';
+  var h='<table class="sumt" style="margin-top:10px"><tr><th>日</th><th>階</th><th>済</th><th>一部</th><th>未着</th><th>入荷なし</th></tr>';
+  days.forEach(function(dy){['1F','2F'].forEach(function(f){var a=all.filter(function(i){return i.day===dy&&i.fl===f});
+   function c(s){return a.filter(function(i){return i.st===s}).length}
+   h+='<tr><td>12/'+dy+'</td><td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
+  h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・入荷なし）</h3>';
+  var s=all.filter(function(i){return i.st==='一部'||i.st==='入荷なし連絡'});
+  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">12/'+i.day+' '+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+esc(i.st)+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  $('list').innerHTML=h;
+}
+function push(k,f){
+  if(!who()){askWho();return}
+  var it=find(k), c=S.queue.find(function(q){return key(q)===k});
+  if(!c){c={sheet:it.sheet,row:it.row,cd:it.cd,name:it.name};S.queue.push(c)}
+  Object.assign(c,f,{who:who(),time:now()});
+  apply();save();render();flush();
+}
+var busy=false;
+function flush(){
+  if(!GAS){S.queue=[];PQ=[];saveP();S.items.forEach(function(i){delete i._p});save();render();return}
+  if(busy)return;busy=true;
+  var send=S.queue.slice(), ok=function(d){busy=false;
+     S.queue=S.queue.filter(function(q){return send.indexOf(q)<0});
+     S.items=d.items;S.places=d.places||[];apply();save();setNet(true);render();
+     if(d.ng&&d.ng.length)toast('記録できなかった品：'+d.ng.join('、'));
+     sendPhoto();};
+  call(send.length?'saveChanges':'getData',send.length?send:null).then(ok).catch(function(e){busy=false;setNet(false);render();if(navigator.onLine)toast('送れませんでした：'+e.message)});
+}
+var pbusy=false;
+function sendPhoto(){
+  if(!GAS||pbusy||!PQ.length)return;pbusy=true;var p=PQ[0];
+  call('uploadPhoto',p).then(function(id){pbusy=false;PQ.shift();saveP();
+      var it=S.items.find(function(i){return i.sheet===p.sheet&&i.row===p.row});if(it){it.photos=(it.photos||[]).concat([id])}save();render();sendPhoto()})
+    .catch(function(e){pbusy=false;if(String(e).indexOf('行が変わって')>=0){PQ.shift();saveP();toast('写真を付けられませんでした（行が変わっていた）')}setNet(false);render()});
+}
+function setNet(on){$('net').textContent=on?'オンライン':'電波なし（手元に保存中）';$('net').className=on?'':'off'}
+function askWho(){$('wv').value=who();$('dWho').showModal();setTimeout(function(){$('wv').focus()},50)}
+$('wok').onclick=function(){var v=$('wv').value.trim();if(!v){$('wv').focus();return}localStorage.setItem(LS+'who',v);$('dWho').close();render()};
+$('dWho').addEventListener('cancel',function(e){if(!who())e.preventDefault()});
+// 数を入れる
+var cur=null;
+function openCount(k){var it=find(k);cur=it;$('cn').textContent=it.name;$('cq').textContent='発注 '+it.q+' '+it.u+(it.irisu?'（1ケース '+it.irisu+it.u+'）':'');
+  $('caseBox').style.display=it.irisu?'block':'none';$('cu').textContent=it.u;$('cu2').textContent=it.u;
+  $('cc').value='';$('cr').value='';$('ct').value=it.got==null?'':it.got;calc();$('dCnt').showModal();
+  setTimeout(function(){(it.irisu?$('cc'):$('ct')).focus()},50)}
+function calc(){var it=cur;if(!it)return;
+  if(it.irisu&&($('cc').value!==''||$('cr').value!=='')){$('ct').value=(+$('cc').value||0)*it.irisu+(+$('cr').value||0)}
+  var t=$('ct').value;if(t===''){$('cres').textContent='';return}t=+t;
+  var d=t-(+it.q||0);$('cres').innerHTML=t+' '+esc(it.u)+'　'+(d<0?'<span class="short">不足 '+(-d)+'</span>':d>0?'<span class="over">'+d+' 多い</span>':'<span style="color:#2e7d32">ぴったり</span>')}
+$('cc').oninput=calc;$('cr').oninput=calc;$('ct').oninput=function(){$('cc').value='';$('cr').value='';calc()};
+$('cx').onclick=function(){$('dCnt').close()};
+$('cok').onclick=function(){var t=$('ct').value;if(t===''){$('ct').focus();return}t=+t;var it=cur;
+  var cs=($('cc').value!==''||$('cr').value!=='')?((+$('cc').value||0)+'ｹｰｽ×'+it.irisu+'+'+(+$('cr').value||0)):'';
+  $('dCnt').close();push(key(it),{st:t>=(+it.q||0)?'済':'一部',got:t,calc:cs})};
+// 置き場所
+function openPlace(k){var it=find(k);cur=it;$('pn').textContent=it.name+(it.place?'（今：'+it.place+'）':'');
+  $('ps1').innerHTML='<option value="">（選ばない）</option>'+S.places.map(function(p){return '<option'+(p===it.place?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'<option value="__clear">置き場所を消す</option>';
+  $('pv').value=S.places.indexOf(it.place)<0?(it.place||''):'';$('dPl').showModal()}
+$('px').onclick=function(){$('dPl').close()};
+$('pok').onclick=function(){var s=$('ps1').value,t=$('pv').value.trim(),v=s==='__clear'?'':(t||s);
+  if(s!=='__clear'&&!v){$('pv').focus();return}$('dPl').close();push(key(cur),{place:v})};
+// 写真
+$('cam').onchange=function(){var f=this.files[0];this.value='';if(!f||!cur)return;var it=cur;
+  var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var m=1280,w=img.width,h=img.height,r=Math.min(1,m/Math.max(w,h));
+    var c=document.createElement('canvas');c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    var d=c.toDataURL('image/jpeg',.7).split(',')[1];
+    PQ.push({sheet:it.sheet,row:it.row,cd:it.cd,name:it.name,who:who(),time:now(),data:d});
+    if(!saveP()){PQ.pop()}render();sendPhoto();if(!GAS)toast('（試し表示のため写真は送りません）')};img.src=u};
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){S.day=+b.dataset.d;save();render();scrollTo(0,0)}
+  else if(b.dataset.f){S.fl=b.dataset.f;save();render();scrollTo(0,0)}
+  else if(b.parentNode.id==='flt'){S.k=b.dataset.k;save();render()}
+  else if(b.dataset.a){var k=b.dataset.k;if(!who()){askWho();return}
+    if(b.dataset.a==='数')openCount(k);else if(b.dataset.a==='場所')openPlace(k);
+    else if(b.dataset.a==='写真'){cur=find(k);$('cam').click()}
+    else push(k,{st:b.dataset.a,got:null,calc:''})}
+  else if(b.id==='sync'){flush();sendPhoto()}
+});
+$('who').onclick=askWho;
+$('srch').oninput=function(){S.sq=this.value;save();render()};
+$('supf').onchange=function(){S.sup=this.value;save();render()};
+document.addEventListener('click',function(e){var l=e.target.closest('label[data-ph]');if(!l)return;if(!who()){e.preventDefault();askWho();return}cur=find(l.dataset.ph)},true);
+window.addEventListener('online',function(){flush();sendPhoto()});
+render();
+if(!who())askWho();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js')}
+if(GAS){flush();setInterval(function(){if(!document.querySelector('dialog[open]'))flush()},30000)}
+else{fetch('mock.json').then(function(r){return r.json()}).then(function(d){d.items.forEach(function(i){var m=String(i.case).match(/入数(\d+)/);i.irisu=m?+m[1]:null;i.photos=[];i.place=''});S.items=d.items;S.places=['1F 冷蔵庫','2F 冷蔵庫','2F 通路'];save();render()})}
+</script></body></html>
