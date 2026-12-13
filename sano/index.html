@@ -156,7 +156,7 @@ function renderSum(days){
    h+='<tr>'+(SET?'':'<td>12/'+dy+'</td>')+'<td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
   h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・'+NAS+'）</h3>';
   var s=all.filter(function(i){return i.st==='一部'||i.st==='入荷なし連絡'});
-  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+esc(i.st)+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+(i.st==='入荷なし連絡'?NAL:esc(i.st))+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   var bk=all.filter(function(i){return +i.broken>0});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">破損・使えないもの</h3>';
   h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
