@@ -37,7 +37,7 @@ main{padding:0 10px 90px}
 .pend{font-size:12px;color:#c62828;margin-top:4px}
 #foot{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d5d9df;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
 #foot button{padding:8px 14px;border:0;border-radius:8px;background:#1f3a5f;color:#fff;font-size:14px}
-#who{font-weight:700;text-decoration:underline}.toast{position:fixed;left:12px;right:12px;bottom:60px;background:#333;color:#fff;padding:10px;border-radius:8px;font-size:14px;display:none;z-index:9}
+#who{font-weight:700;text-decoration:underline}.toast .ub{margin-left:10px;background:#fff;color:#333;border:0;border-radius:6px;padding:6px 12px;font-weight:700;font-size:14px}.toast{position:fixed;left:12px;right:12px;bottom:60px;background:#333;color:#fff;padding:10px;border-radius:8px;font-size:14px;display:none;z-index:9}
 dialog{border:0;border-radius:12px;width:92%;max-width:420px;padding:16px}dialog input,dialog select{width:100%;font-size:20px;padding:8px;margin:4px 0 8px;border:1px solid #c7ccd3;border-radius:8px}
 dialog label{font-size:13px;color:#5f6773}.row2{display:flex;gap:8px}.row2>div{flex:1}
 .calc{font-size:22px;font-weight:800;margin:6px 0}.dt{font-weight:700;font-size:17px}
@@ -88,6 +88,11 @@ function call(fn,arg){return fetch(API,{method:'POST',body:JSON.stringify({fn:fn
 function $(i){return document.getElementById(i)}
 function who(){return localStorage.getItem(LS+'who')||''}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},3000)}
+var UNDO=null;
+function stName(s){return s==='済'?(SET?'ある':'済'):s==='入荷なし連絡'?NAL:s==='未着'?'未着':s}
+function toastU(t){var e=$('toast');e.innerHTML=esc(t)+'<button class="ub" id="undo">取り消す</button>';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none';UNDO=null},6000);
+  $('undo').onclick=function(ev){ev.stopPropagation();var u=UNDO;UNDO=null;e.style.display='none';if(!u)return;push(u.k,u.f,1);toast('取り消しました（'+stName(u.f.st)+'に戻しました）')}}
+function snap(it){return {st:it.st||'未着',got:it.got==null||it.got===''?null:it.got,calc:'',broken:it.broken==null||it.broken===''?null:it.broken,bmemo:it.bmemo||''}}
 function key(it){return it.sheet+'#'+it.row}
 function find(k){return S.items.find(function(i){return key(i)===k})}
 function short(it){return it.st==='済'?0:it.st==='一部'?Math.max((+it.q||0)-((+it.got||0)-(+it.broken||0)),0):(+it.q||0)}
@@ -105,7 +110,7 @@ function render(){
   if(S.fl!=='SUM'&&fls.indexOf(S.fl)<0)S.fl=fls[0];
   $('days').style.display=days.length>1?'':'none';
   $('fls').innerHTML=fls.concat(['SUM']).map(function(f){return '<button data-f="'+f+'" class="'+(f===S.fl?'on':'')+'">'+(f==='SUM'?'まとめ':f)+'</button>'}).join('');
-  [...$('flt').children].forEach(function(b){b.className=b.dataset.k===S.k?'on':''});
+  [...$('flt').children].forEach(function(b){b.className=b.dataset.k===S.k?'on':'';if(SET){if(b.dataset.k==='done')b.textContent='ある';if(b.dataset.k==='rest')b.textContent='まだ（未確認・一部）'}});
   $('flt').style.display=S.fl==='SUM'?'none':'flex';$('fbar').style.display=S.fl==='SUM'?'none':'flex';
   $('who').textContent=who()||'未設定';
   var n=S.queue.length+PQ.length; $('q').textContent=n?('未送信 '+n+'件'):'';
@@ -113,7 +118,7 @@ function render(){
   if(S.fl==='SUM'){renderSum(days);return}
   var all=S.items.filter(function(i){return i.day===S.day&&i.fl===S.fl});
   var done=all.filter(function(i){return i.st==='済'}).length;
-  $('pt').textContent=lab(S.day)+S.fl+'　済 '+done+' ／ '+all.length+'品';
+  $('pt').textContent=lab(S.day)+S.fl+'　'+(SET?'ある':'済')+' '+done+' ／ '+all.length+'品';
   $('ps').textContent='残り '+(all.length-done)+'品';
   $('bi').style.width=(all.length?done/all.length*100:0)+'%';
   var sups=[...new Set(all.map(function(i){return i.sup}))].sort();if(S.sup&&sups.indexOf(S.sup)<0)S.sup='';
@@ -165,12 +170,14 @@ function renderSum(days){
   h+=ov.length?ov.map(function(i){return '<div class="card"><div class="nm">'+esc(i.name)+'</div><div class="st over">'+lab(i.day)+i.fl+'　'+(i.got-(+i.broken||0)-i.q)+' '+esc(i.u)+' 多い（発注 '+i.q+' → 着 '+i.got+(+i.broken>0?'、うち破損 '+i.broken:'')+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   $('list').innerHTML=h;
 }
-function push(k,f){
+function push(k,f,noU){
   if(!who()){askWho();return}
   var it=find(k), c=S.queue.find(function(q){return key(q)===k});
+  var prev=f.st?snap(it):null;
   if(!c){c={sheet:it.sheet,row:it.row,cd:it.cd,name:it.name};S.queue.push(c)}
   Object.assign(c,f,{who:who(),time:now()});
   apply();save();render();flush();
+  if(prev&&!noU&&(prev.st!==f.st||prev.got!==f.got||prev.broken!==f.broken)){UNDO={k:k,f:prev};toastU('「'+it.name+'」を'+stName(f.st)+(f.got!=null?'（着 '+f.got+'）':'')+'にしました')}
 }
 var busy=false;
 function flush(){
