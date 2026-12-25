@@ -74,10 +74,15 @@ dialog label{font-size:13px;color:#5f6773}.row2{display:flex;gap:8px}.row2>div{f
 // sano-mae に置いた時は「25日より前に届いている物の確認」として動く
 var SET=location.pathname.indexOf('sano-mae')>=0?'pre':'';
 var NAS=SET?'見当たらない':'入荷なし', NAL=SET?'見当たらない':'入荷なし連絡';
-function lab(d){return SET?'':'12/'+d+' '}
+// 日付0＝「〜12/24」（25日より前に着いた物。前は sano-mae の別画面だった）
+function lab(d){return SET?'':dl(d)+' '}
+function dl(d){return d===0?'〜12/24':'12/'+d}
+function nas(it){return it.day===0?'見当たらない':NAS}
+function nal(it){return it.day===0?'見当たらない':NAL}
+function merge(d){var pre=!!(d.items.length&&d.items[0].day===0);S.items=S.items.filter(function(i){return (i.day===0)!==pre}).concat(d.items)}
 if(SET){document.title='佐野CK 25日前の確認';}
 var LS='sanoKenshu48'+(SET?'mae':''), S=JSON.parse(localStorage.getItem(LS)||'{}');
-S.items=S.items||[]; S.places=S.places||[]; S.queue=S.queue||[]; S.day=S.day||null; S.fl=S.fl||'1F'; S.k=S.k||'rest'; S.sq=S.sq||''; S.sup=S.sup||'';
+S.items=S.items||[]; S.places=S.places||[]; S.queue=S.queue||[]; S.day=S.day==null?null:S.day; S.fl=S.fl||'1F'; S.k=S.k||'rest'; S.sq=S.sq||''; S.sup=S.sup||'';
 var ORI={'503375':1,'503374':1,'505695':1,'503385':1,'503377':1};
 var PQ=JSON.parse(localStorage.getItem(LS+'pq')||'[]');
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -90,6 +95,7 @@ function who(){return localStorage.getItem(LS+'who')||''}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},3000)}
 var UNDO=null;
 function stName(s){return s==='済'?(SET?'ある':'済'):s==='入荷なし連絡'?NAL:s==='未着'?'未着':s}
+function stN(it,s){return s==='入荷なし連絡'?nal(it):stName(s)}
 function toastU(t){var e=$('toast');e.innerHTML=esc(t)+'<button class="ub" id="undo">取り消す</button>';e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none';UNDO=null},6000);
   $('undo').onclick=function(ev){ev.stopPropagation();var u=UNDO;UNDO=null;e.style.display='none';if(!u)return;push(u.k,u.f,1);toast('取り消しました（'+stName(u.f.st)+'に戻しました）')}}
 function snap(it){return {st:it.st||'未着',got:it.got==null||it.got===''?null:it.got,calc:'',broken:it.broken==null||it.broken===''?null:it.broken,bmemo:it.bmemo||''}}
@@ -104,9 +110,9 @@ function apply(){S.queue.forEach(function(c){var it=find(key(c));if(!it)return;
   if(c.place!=null)it.place=c.place; it._p=1})}
 function render(){
   var days=[...new Set(S.items.map(function(i){return i.day}))].sort(function(a,b){return a-b});
-  if(!S.day||days.indexOf(S.day)<0){var t=new Date().getDate();S.day=days.indexOf(t)>=0?t:days[0]}
-  $('days').innerHTML=days.map(function(d){return '<button data-d="'+d+'" class="'+(d===S.day?'on':'')+'">12/'+d+'</button>'}).join('');
-  var fls=['1F','2F','折箱','食材','包材'].filter(function(f){return S.items.some(function(i){return i.day===S.day&&i.fl===f})});if(!SET&&fls.indexOf('1F')<0)fls.unshift('1F');
+  if(S.day==null||days.indexOf(S.day)<0){var t=new Date().getDate();S.day=days.indexOf(t)>=0?t:days[0]}
+  $('days').innerHTML=days.map(function(d){return '<button data-d="'+d+'" class="'+(d===S.day?'on':'')+'">'+(SET?'12/'+d:dl(d))+'</button>'}).join('');
+  var fls=['1F','2F','折箱','食材','包材'].filter(function(f){return S.items.some(function(i){return i.day===S.day&&i.fl===f})});if(!SET&&S.day!==0&&fls.indexOf('1F')<0)fls.unshift('1F');
   if(S.fl!=='SUM'&&fls.indexOf(S.fl)<0)S.fl=fls[0];
   $('days').style.display=days.length>1?'':'none';
   $('fls').innerHTML=fls.concat(['SUM']).map(function(f){return '<button data-f="'+f+'" class="'+(f===S.fl?'on':'')+'">'+(f==='SUM'?'まとめ':f)+'</button>'}).join('');
@@ -136,7 +142,7 @@ function thumbs(it){
 function card(it){
   var k=key(it), sh=short(it), g=it.got, st='';
   if(it.st==='一部')st='一部：着 '+(g==null?'?':g)+' → 不足 '+sh+' '+esc(it.u);
-  else if(it.st==='入荷なし連絡')st=NAL+'　不足 '+sh+' '+esc(it.u);
+  else if(it.st==='入荷なし連絡')st=nal(it)+'　不足 '+sh+' '+esc(it.u);
   else if(it.st==='済')st='済'+(g!=null&&g!==''?'（着 '+g+' '+esc(it.u)+((g-(+it.broken||0))>it.q?'　<span class="over">'+(g-(+it.broken||0)-it.q)+'多い</span>':'')+'）':'');
   var pend=it._p||PQ.some(function(p){return p.sheet===it.sheet&&p.row===it.row});
   return '<div class="card s-'+esc(it.st)+'"><div class="nm">'+esc(it.name)+'</div>'+
@@ -148,7 +154,7 @@ function card(it){
    (st?'<div class="st '+(sh?'short':'')+'">'+st+(it.who?'　<span class="sub">'+esc(it.who)+'</span>':'')+'</div>':'')+
    (pend?'<div class="pend">未送信（電波が戻ると送ります）</div>':'')+
    (ORI[it.cd]?'<div class="okuri">折箱は部品（蓋・下段・上段）で検収します。上の「折箱」で入力してください（状態は自動）。</div>':'')+
-   (ORI[it.cd]?'':'<div class="btns"><button class="b1" data-a="済" data-k="'+k+'">'+(SET?'ある（数OK）':'済')+'</button><button class="b2" data-a="数" data-k="'+k+'">数を入れる</button><button class="b3" data-a="入荷なし連絡" data-k="'+k+'">'+NAS+'</button>'+
+   (ORI[it.cd]?'':'<div class="btns"><button class="b1" data-a="済" data-k="'+k+'">'+(SET?'ある（数OK）':'済')+'</button><button class="b2" data-a="数" data-k="'+k+'">数を入れる</button><button class="b3" data-a="入荷なし連絡" data-k="'+k+'">'+nas(it)+'</button>'+
    (it.st!=='未着'?'<button class="b0" data-a="未着" data-k="'+k+'">戻す</button>':'')+'</div>')+
    '<div class="btns small"><button class="b4" data-a="場所" data-k="'+k+'">📍 置き場所</button><label class="b5" for="cam" data-ph="'+k+'">📷 写真</label></div></div>';
 }
@@ -158,10 +164,10 @@ function renderSum(days){
   var h='<table class="sumt" style="margin-top:10px"><tr>'+(SET?'':'<th>日</th>')+'<th>'+(SET?'区分':'階')+'</th><th>済</th><th>一部</th><th>未着</th><th>'+NAS+'</th></tr>';
   days.forEach(function(dy){['1F','2F','折箱','食材','包材'].filter(function(f){return all.some(function(i){return i.day===dy&&i.fl===f})}).forEach(function(f){var a=all.filter(function(i){return i.day===dy&&i.fl===f});
    function c(s){return a.filter(function(i){return i.st===s}).length}
-   h+='<tr>'+(SET?'':'<td>12/'+dy+'</td>')+'<td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
+   h+='<tr>'+(SET?'':'<td>'+dl(dy)+'</td>')+'<td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
   h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・'+NAS+'）</h3>';
   var s=all.filter(function(i){return i.st==='一部'||i.st==='入荷なし連絡'});
-  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+(i.st==='入荷なし連絡'?NAL:esc(i.st))+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+(i.st==='入荷なし連絡'?nal(i):esc(i.st))+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   var bk=all.filter(function(i){return +i.broken>0});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">破損・使えないもの</h3>';
   h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
@@ -177,18 +183,21 @@ function push(k,f,noU){
   if(!c){c={sheet:it.sheet,row:it.row,cd:it.cd,name:it.name};S.queue.push(c)}
   Object.assign(c,f,{who:who(),time:now()});
   apply();save();render();flush();
-  if(prev&&!noU&&(prev.st!==f.st||prev.got!==f.got||prev.broken!==f.broken)){UNDO={k:k,f:prev};toastU('「'+it.name+'」を'+stName(f.st)+(f.got!=null?'（着 '+f.got+'）':'')+'にしました')}
+  if(prev&&!noU&&(prev.st!==f.st||prev.got!==f.got||prev.broken!==f.broken)){UNDO={k:k,f:prev};toastU('「'+it.name+'」を'+stN(it,f.st)+(f.got!=null?'（着 '+f.got+'）':'')+'にしました')}
 }
 var busy=false;
+function isPre(q){return String(q.sheet).indexOf('25日前')===0}
 function flush(){
   if(!GAS){S.queue=[];PQ=[];saveP();S.items.forEach(function(i){delete i._p});save();render();return}
   if(busy)return;busy=true;
-  var send=S.queue.slice(), ok=function(d){busy=false;
+  // 25日前の分と25日以降の分は、返ってくる品が別なので分けて送る
+  var q0=S.queue[0], send=q0?S.queue.filter(function(q){return isPre(q)===isPre(q0)}):[], ok=function(d){busy=false;
      S.queue=S.queue.filter(function(q){return send.indexOf(q)<0});
-     S.items=d.items;S.places=d.places||[];apply();save();setNet(true);render();
+     merge(d);S.places=d.places||[];apply();save();setNet(true);render();
      if(d.ng&&d.ng.length)toast('記録できなかった品：'+d.ng.join('、'));
+     if(S.queue.length&&send.length&&S.queue.some(function(q){return isPre(q)!==isPre(send[0])})){flush();return}
      sendPhoto();};
-  call(send.length?'saveChanges':'getData',send.length?send:{set:SET}).then(ok).catch(function(e){busy=false;setNet(false);render();if(navigator.onLine)toast('送れませんでした：'+e.message)});
+  (send.length?call('saveChanges',send):SET?call('getData',{set:SET}):Promise.all([call('getData',{set:''}),call('getData',{set:'pre'})]).then(function(a){merge(a[1]);return a[0]})).then(ok).catch(function(e){busy=false;setNet(false);render();if(navigator.onLine)toast('送れませんでした：'+e.message)});
 }
 var pbusy=false;
 function sendPhoto(){
