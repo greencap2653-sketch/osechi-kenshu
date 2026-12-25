@@ -102,6 +102,8 @@ function snap(it){return {st:it.st||'未着',got:it.got==null||it.got===''?null:
 function key(it){return it.sheet+'#'+it.row}
 function find(k){return S.items.find(function(i){return key(i)===k})}
 function short(it){return it.st==='済'?0:it.st==='一部'?Math.max((+it.q||0)-((+it.got||0)-(+it.broken||0)),0):(+it.q||0)}
+function yob(it){var m=String(it.memo||'').match(/予備 ([\d,]+)/);return m&&(it.day===0||it.fl==='折箱')?+m[1].replace(/,/g,''):0}
+function only(it){var s=short(it);return it.fl==='予備'?s>0:it.st==='一部'&&s>0&&s<=yob(it)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function now(){var d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
 function apply(){S.queue.forEach(function(c){var it=find(key(c));if(!it)return;
@@ -112,7 +114,7 @@ function render(){
   var days=[...new Set(S.items.map(function(i){return i.day}))].sort(function(a,b){return a-b});
   if(S.day==null||days.indexOf(S.day)<0){var t=new Date().getDate();S.day=days.indexOf(t)>=0?t:days[0]}
   $('days').innerHTML=days.map(function(d){return '<button data-d="'+d+'" class="'+(d===S.day?'on':'')+'">'+(SET?'12/'+d:dl(d))+'</button>'}).join('');
-  var fls=['1F','2F','折箱','食材','包材'].filter(function(f){return S.items.some(function(i){return i.day===S.day&&i.fl===f})});if(!SET&&S.day!==0&&fls.indexOf('1F')<0)fls.unshift('1F');
+  var fls=['1F','2F','折箱','予備','食材','包材'].filter(function(f){return S.items.some(function(i){return i.day===S.day&&i.fl===f})});if(!SET&&S.day!==0&&fls.indexOf('1F')<0)fls.unshift('1F');
   if(S.fl!=='SUM'&&fls.indexOf(S.fl)<0)S.fl=fls[0];
   $('days').style.display=days.length>1?'':'none';
   $('fls').innerHTML=fls.concat(['SUM']).map(function(f){return '<button data-f="'+f+'" class="'+(f===S.fl?'on':'')+'">'+(f==='SUM'?'まとめ':f)+'</button>'}).join('');
@@ -141,13 +143,13 @@ function thumbs(it){
 }
 function card(it){
   var k=key(it), sh=short(it), g=it.got, st='';
-  if(it.st==='一部')st='一部：着 '+(g==null?'?':g)+' → 不足 '+sh+' '+esc(it.u);
+  if(it.st==='一部')st='一部：着 '+(g==null?'?':g)+' → '+(only(it)?'予備の不足 ':'不足 ')+sh+' '+esc(it.u)+(only(it)?'（使う数は足りています）':'');
   else if(it.st==='入荷なし連絡')st=nal(it)+'　不足 '+sh+' '+esc(it.u);
   else if(it.st==='済')st='済'+(g!=null&&g!==''?'（着 '+g+' '+esc(it.u)+((g-(+it.broken||0))>it.q?'　<span class="over">'+(g-(+it.broken||0)-it.q)+'多い</span>':'')+'）':'');
   var pend=it._p||PQ.some(function(p){return p.sheet===it.sheet&&p.row===it.row});
   return '<div class="card s-'+esc(it.st)+'"><div class="nm">'+esc(it.name)+'</div>'+
    '<div class="qt">'+esc(it.q)+'<small>'+esc(it.u)+'</small></div>'+
-   '<div class="sub">'+esc(it.sup)+'　CD '+esc(it.cd)+(it.case?'　'+esc(it.case):'')+(it.tot&&it.tot!=it.q?'　両階計 '+esc(it.tot):'')+'</div>'+
+   '<div class="sub">'+esc(it.sup)+'　CD '+esc(it.cd)+(it.case?'　'+esc(it.case):'')+(it.tot&&it.tot!=it.q?'　全部で '+esc(it.tot):'')+'</div>'+
    (it.okuri?'<div class="okuri">🚚 '+esc(it.okuri)+'</div>':'')+(it.memo?'<div class="memo">'+esc(it.memo)+'</div>':'')+
    (it.place?'<div class="place">📍 '+esc(it.place)+'</div>':'')+thumbs(it)+
    (+it.broken>0?'<div class="st short">破損・使えない '+esc(it.broken)+' '+esc(it.u)+(it.bmemo?'（'+esc(it.bmemo)+'）':'')+'</div>':'')+
@@ -162,12 +164,12 @@ function renderSum(days){
   $('pt').textContent='まとめ';$('ps').textContent='';
   var all=S.items, d=all.filter(function(i){return i.st==='済'}).length;$('bi').style.width=(all.length?d/all.length*100:0)+'%';
   var h='<table class="sumt" style="margin-top:10px"><tr>'+(SET?'':'<th>日</th>')+'<th>'+(SET?'区分':'階')+'</th><th>済</th><th>一部</th><th>未着</th><th>'+NAS+'</th></tr>';
-  days.forEach(function(dy){['1F','2F','折箱','食材','包材'].filter(function(f){return all.some(function(i){return i.day===dy&&i.fl===f})}).forEach(function(f){var a=all.filter(function(i){return i.day===dy&&i.fl===f});
+  days.forEach(function(dy){['1F','2F','折箱','予備','食材','包材'].filter(function(f){return all.some(function(i){return i.day===dy&&i.fl===f})}).forEach(function(f){var a=all.filter(function(i){return i.day===dy&&i.fl===f});
    function c(s){return a.filter(function(i){return i.st===s}).length}
    h+='<tr>'+(SET?'':'<td>'+dl(dy)+'</td>')+'<td>'+f+'</td><td>'+c('済')+'/'+a.length+'</td><td>'+c('一部')+'</td><td>'+c('未着')+'</td><td>'+c('入荷なし連絡')+'</td></tr>'})});
   h+='</table><h3 style="font-size:16px;margin:16px 4px 4px">不足（一部・'+NAS+'）</h3>';
   var s=all.filter(function(i){return i.st==='一部'||i.st==='入荷なし連絡'});
-  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　不足 '+short(i)+' '+esc(i.u)+'（'+(i.st==='入荷なし連絡'?nal(i):esc(i.st))+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
+  h+=s.length?s.map(function(i){return '<div class="card s-'+i.st+'"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+(only(i)&&i.st==='一部'?'　予備の不足 ':'　不足 ')+short(i)+' '+esc(i.u)+'（'+(i.st==='入荷なし連絡'?nal(i):esc(i.st))+'）</div><div class="sub">'+esc(i.sup)+(i.place?'　📍'+esc(i.place):'')+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
   var bk=all.filter(function(i){return +i.broken>0});
   h+='<h3 style="font-size:16px;margin:16px 4px 4px">破損・使えないもの</h3>';
   h+=bk.length?bk.map(function(i){return '<div class="card s-一部"><div class="nm">'+esc(i.name)+'</div><div class="st short">'+lab(i.day)+i.fl+'　破損・使えない '+i.broken+' '+esc(i.u)+(i.bmemo?'（'+esc(i.bmemo)+'）':'')+'</div><div class="sub">'+esc(i.sup)+'</div></div>'}).join(''):'<p style="color:#888">なし</p>';
